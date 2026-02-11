@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <!-- این خط خیلی مهمه برای موبایل -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#764ba2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>🏗️ معمار حجم‌ها</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lalezar&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Lalezar', cursive;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            min-height: -webkit-fill-available; /* برای iOS */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* تغییر برای موبایل */
+            padding: 10px;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 15px;
+            max-width: 100%;
+            width: 100%;
+            max-height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            /* جلوگیری از بزرگنمایی ناخواسته در iOS */
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #764ba2;
+            font-size: clamp(1.5rem, 5vw, 2.5rem); /* فونت واکنش‌گرا */
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: clamp(0.9rem, 3vw, 1.2rem);
+        }
+        
+        .level-indicator {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+        }
+        
+        /* آمار در یک ردیف برای موبایل */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        @media (min-width: 600px) {
+            .stats-bar {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .stat-item {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 5px;
+            border-radius: 12px;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+        }
+        
+        .stat-number {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+            display: block;
+        }
+        
+        /* چیدمان عمودی برای موبایل */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .workspace {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+        }
+        
+        .builder-panel, .preview-panel {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 15px;
+            border: 2px solid #764ba2;
+        }
+        
+        .panel-title {
+            text-align: center;
+            color: #764ba2;
+            font-size: clamp(1.1rem, 4vw, 1.5rem);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        /* دکمه‌های شکل در یک ردیف برای موبایل */
+        .shape-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .shape-btn {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-family: 'Lalezar', cursive;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            /* بزرگتر کردن ناحیه لمس برای موبایل */
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .shape-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .shape-btn.selected {
+            border-color: #764ba2;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .shape-icon {
+            font-size: clamp(2rem, 6vw, 3rem);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .control-group {
+            margin-bottom: 12px;
+        }
+        
+        .control-label {
+            display: block;
+            color: #764ba2;
+            margin-bottom: 5px;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* اسلایدر بزرگتر برای موبایل */
+        input[type="range"] {
+            flex: 1;
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #764ba2;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            /* بزرگتر کردن برای لمس راحت‌تر */
+            border: 2px solid white;
+        }
+        
+        .value-display {
+            background: #764ba2;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            min-width: 50px;
+            text-align: center;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+        }
+        
+        .preview-canvas {
+            width: 100%;
+            height: 250px; /* کوچکتر برای موبایل */
+            background: white;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        @media (min-width: 768px) {
+            .preview-canvas {
+                height: 350px;
+            }
+        }
+        
+        .info-panel {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .formula {
+            font-size: clamp(0.9rem, 3vw, 1.3rem);
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px;
+            border-radius: 10px;
+            direction: rtl;
+            word-wrap: break-word;
+        }
+        
+        .result {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: bold;
+        }
+        
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        @media (min-width: 600px) {
+            .action-btns {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+        
+        .action-btn {
+            padding: 15px 30px;
+            font-family: 'Lalezar', cursive;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            /* بزرگتر برای لمس راحت */
+            min-height: 55px;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .challenge-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .feedback {
+            text-align: center;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 12px;
+            font-size: clamp(0.9rem, 3.5vw, 1.2rem);
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .feedback.success-bg {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .feedback.error-bg {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 18px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #f39c12, #f1c40f);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+        
+        .hint-text {
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        /* مودال بهینه‌شده برای موبایل */
+        .challenge-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .challenge-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .challenge-content {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .challenge-title {
+            color: #764ba2;
+            font-size: clamp(1.3rem, 5vw, 2rem);
+            margin-bottom: 15px;
+        }
+        
+        .challenge-desc {
+            color: #333;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .close-modal {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-family: 'Lalezar', cursive;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            border-radius: 20px;
+            cursor: pointer;
+            width: 100%;
+            min-height: 50px;
+        }
+        
+        .close-modal:active {
+            transform: scale(0.95);
+        }
+        
+        /* جلوگیری از اسکرول صفحه در حین بازی */
+        @media (max-width: 768px) {
+            body {
+                position: fixed;
+                width: 100%;
+                height: 100%;
+            }
+            
+            .game-container {
+                max-height: calc(100vh - 20px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏗️ معمار حجم‌ها</h1>
+        <p class="subtitle">حجم هندسی بساز و حجم آن را محاسبه کن!</p>
+        
+        <div class="level-indicator" id="levelIndicator">
+            🌟 سطح ۱ - مبتدی 🌟
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-number success" id="correctCount">0</span>
+                <span class="stat-label-small">✅ درست</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number error" id="wrongCount">0</span>
+                <span class="stat-label-small">❌ نادرست</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="totalVolume">0</span>
+                <span class="stat-label-small">📦 حجم کل</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="challengeProgress">0%</span>
+                <span class="stat-label-small">📊 پیشرفت</span>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="levelProgress" style="width: 0%">0%</div>
+        </div>
+        
+        <div class="workspace">
+            <div class="builder-panel">
+                <div class="panel-title">
+                    <span>🛠️</span> ابزار ساخت
+                </div>
+                
+                <div class="shape-selector">
+                    <button class="shape-btn selected" onclick="selectShape('cube')">
+                        <span class="shape-icon">🎲</span>
+                        مکعب
+                    </button>
+                    <button class="shape-btn" onclick="selectShape('cuboid')">
+                        <span class="shape-icon">📦</span>
+                        مکعب مستطیل
+                    </button>
+                    <button class="shape-btn" onclick="selectShape('cylinder')">
+                        <span class="shape-icon">🥫</span>
+                        استوانه
+                    </button>
+                    <button class="shape-btn" onclick="selectShape('cone')">
+                        <span class="shape-icon">🔺</span>
+                        مخروط
+                    </button>
+                </div>
+                
+                <div class="controls" id="controls"></div>
+            </div>
+            
+            <div class="preview-panel">
+                <div class="panel-title">
+                    <span>👁️</span> پیش‌نمایش
+                </div>
+                
+                <div class="preview-canvas" id="previewCanvas">
+                    <svg id="shapeSvg" width="280" height="250" viewBox="0 0 300 300">
+                        <!-- Shape will be drawn here -->
+                    </svg>
+                </div>
+                
+                <div class="info-panel" id="infoPanel">
+                    <div class="formula">فرمول: <span id="formulaText">ضلع × ضلع × ضلع</span></div>
+                    <div class="result" id="volumeResult">حجم: ۱۲۵ سانتی‌متر مکعب</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feedback" id="feedback"></div>
+        
+        <div class="action-btns">
+            <button class="action-btn calculate-btn" id="calcBtn" onclick="calculateVolume()">
+                <span>🧮</span> محاسبه حجم
+            </button>
+            <button class="action-btn challenge-btn" id="challengeBtn" onclick="startChallenge()">
+                <span>🎯</span> چالش جدید
+            </button>
+        </div>
+        
+        <div class="hint-text" id="hintText"></div>
+    </div>
+    
+    <div class="challenge-modal" id="challengeModal" onclick="if(event.target === this) closeChallenge()">
+        <div class="challenge-content">
+            <div class="challenge-title">🎯 چالش معمار</div>
+            <div class="challenge-desc" id="challengeDesc"></div>
+            <button class="close-modal" onclick="closeChallenge()">متوجه شدم!</button>
+        </div>
+    </div>
+
+    <script>
+        // [کد JavaScript قبلی بدون تغییر - همان کد معمار حجم‌ها]
+        // State
+        let currentShape = 'cube';
+        let dimensions = { a: 5, b: 5, c: 5, r: 3, h: 10 };
+        let correctCount = 0;
+        let wrongCount = 0;
+        let totalVolume = 0;
+        let currentLevel = 1;
+        let levelProgress = 0;
+        let currentChallenge = null;
+        let lastChallengeKey = null;
+        let isProcessing = false;
+        
+        const levels = {
+            1: { name: 'مبتدی', challengesPerLevel: 3, maxParams: 1, hintLevel: 'high' },
+            2: { name: 'پیشرفته', challengesPerLevel: 4, maxParams: 2, hintLevel: 'medium' },
+            3: { name: 'کاربلد', challengesPerLevel: 5, maxParams: 3, hintLevel: 'low' },
+            4: { name: 'حرفه‌ای', challengesPerLevel: 6, maxParams: 3, hintLevel: 'none' },
+            5: { name: 'استاد معمار', challengesPerLevel: 7, maxParams: 3, hintLevel: 'none' }
+        };
+        
+        const shapes = {
+            cube: {
+                name: 'مکعب',
+                emoji: '🎲',
+                params: ['a'],
+                labels: { a: 'ضلع' },
+                formulaText: 'ضلع × ضلع × ضلع',
+                volumeText: (d) => `${d.a} × ${d.a} × ${d.a}`,
+                formula: (d) => d.a ** 3,
+                draw: (d) => {
+                    const size = Math.min(d.a * 12, 100);
+                    const x = 150 - size/2;
+                    const y = 150 - size/2;
+                    return `
+                        <rect x="${x}" y="${y}" width="${size}" height="${size}" fill="#74C0FC" stroke="#1864AB" stroke-width="3" rx="5"/>
+                        <rect x="${x+8}" y="${y-8}" width="${size}" height="${size}" fill="#A5D8FF" stroke="#1864AB" stroke-width="2" rx="3" opacity="0.6"/>
+                        <line x1="${x}" y1="${y}" x2="${x+8}" y2="${y-8}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x+size}" y1="${y}" x2="${x+8+size}" y2="${y-8}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x}" y1="${y+size}" x2="${x+8}" y2="${y-8+size}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x+size}" y1="${y+size}" x2="${x+8+size}" y2="${y-8+size}" stroke="#1864AB" stroke-width="2"/>
+                    `;
+                }
+            },
+            cuboid: {
+                name: 'مکعب مستطیل',
+                emoji: '📦',
+                params: ['a', 'b', 'c'],
+                labels: { a: 'طول', b: 'عرض', c: 'ارتفاع' },
+                formulaText: 'طول × عرض × ارتفاع',
+                volumeText: (d) => `${d.a} × ${d.b} × ${d.c}`,
+                formula: (d) => d.a * d.b * d.c,
+                draw: (d) => {
+                    const scale = 6;
+                    const w = Math.min(d.a * scale, 80);
+                    const h = Math.min(d.c * scale, 70);
+                    const d_depth = Math.min(d.b * scale * 0.5, 40);
+                    const x = 150 - w/2;
+                    const y = 200 - h;
+                    
+                    return `
+                        <path d="M${x} ${y} L${x+w} ${y} L${x+w} ${y+h} L${x} ${y+h} Z" fill="#74C0FC" stroke="#1864AB" stroke-width="3"/>
+                        <path d="M${x} ${y} L${x+d_depth} ${y-d_depth*0.5} L${x+w+d_depth} ${y-d_depth*0.5} L${x+w} ${y} Z" fill="#A5D8FF" stroke="#1864AB" stroke-width="2"/>
+                        <path d="M${x+w} ${y} L${x+w+d_depth} ${y-d_depth*0.5} L${x+w+d_depth} ${y+h-d_depth*0.5} L${x+w} ${y+h} Z" fill="#4A90E2" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x}" y1="${y}" x2="${x+d_depth}" y2="${y-d_depth*0.5}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x+w}" y1="${y}" x2="${x+w+d_depth}" y2="${y-d_depth*0.5}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x}" y1="${y+h}" x2="${x+d_depth}" y2="${y+h-d_depth*0.5}" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x+w}" y1="${y+h}" x2="${x+w+d_depth}" y2="${y+h-d_depth*0.5}" stroke="#1864AB" stroke-width="2"/>
+                    `;
+                }
+            },
+            cylinder: {
+                name: 'استوانه',
+                emoji: '🥫',
+                params: ['r', 'h'],
+                labels: { r: 'شعاع قاعده', h: 'ارتفاع' },
+                formulaText: '۳/۱۴ × شعاع × شعاع × ارتفاع',
+                volumeText: (d) => `۳/۱۴ × ${d.r} × ${d.r} × ${d.h}`,
+                formula: (d) => Math.round(3.14 * d.r * d.r * d.h),
+                draw: (d) => {
+                    const r = Math.min(d.r * 6, 50);
+                    const h = Math.min(d.h * 5, 90);
+                    const x = 150;
+                    const y = 220;
+                    
+                    return `
+                        <ellipse cx="${x}" cy="${y-h}" rx="${r}" ry="${r*0.3}" fill="#A5D8FF" stroke="#1864AB" stroke-width="2"/>
+                        <path d="M${x-r} ${y-h} L${x-r} ${y} A${r} ${r*0.3} 0 0 0 ${x+r} ${y} L${x+r} ${y-h}" fill="#74C0FC" stroke="#1864AB" stroke-width="3"/>
+                        <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*0.3}" fill="#4A90E2" stroke="#1864AB" stroke-width="2"/>
+                        <line x1="${x-r}" y1="${y-h}" x2="${x-r}" y2="${y}" stroke="#1864AB" stroke-width="2" stroke-dasharray="5,5" opacity="0.5"/>
+                        <line x1="${x+r}" y1="${y-h}" x2="${x+r}" y2="${y}" stroke="#1864AB" stroke-width="2"/>
+                    `;
+                }
+            },
+            cone: {
+                name: 'مخروط',
+                emoji: '🔺',
+                params: ['r', 'h'],
+                labels: { r: 'شعاع قاعده', h: 'ارتفاع' },
+                formulaText: '(۳/۱۴ × شعاع × شعاع × ارتفاع) ÷ ۳',
+                volumeText: (d) => `(۳/۱۴ × ${d.r} × ${d.r} × ${d.h}) ÷ ۳`,
+                formula: (d) => Math.round((3.14 * d.r * d.r * d.h) / 3),
+                draw: (d) => {
+                    const r = Math.min(d.r * 6, 55);
+                    const h = Math.min(d.h * 4, 100);
+                    const x = 150;
+                    const y = 220;
+                    
+                    return `
+                        <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*0.3}" fill="#4A90E2" stroke="#1864AB" stroke-width="2"/>
+                        <path d="M${x-r} ${y} L${x} ${y-h} L${x+r} ${y} Z" fill="#74C0FC" stroke="#1864AB" stroke-width="3"/>
+                        <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*0.3}" fill="none" stroke="#1864AB" stroke-width="2" stroke-dasharray="5,5"/>
+                        <line x1="${x}" y1="${y}" x2="${x}" y2="${y-h}" stroke="#e74c3c" stroke-width="2" stroke-dasharray="4,4"/>
+                        <text x="${x+5}" y="${y-h/2}" fill="#e74c3c" font-size="14" font-family="Lalezar">ارتفاع</text>
+                    `;
+                }
+            }
+        };
+        
+        function init() {
+            generateControls();
+            updatePreview();
+            updateLevelDisplay();
+        }
+        
+        function updateLevelDisplay() {
+            const level = levels[currentLevel];
+            document.getElementById('levelIndicator').innerHTML = 
+                `🌟 سطح ${currentLevel} - ${level.name} 🌟`;
+            
+            const progressPercent = (levelProgress / level.challengesPerLevel) * 100;
+            document.getElementById('levelProgress').style.width = progressPercent + '%';
+            document.getElementById('levelProgress').textContent = Math.round(progressPercent) + '%';
+            document.getElementById('challengeProgress').textContent = Math.round(progressPercent) + '%';
+        }
+        
+        function selectShape(shape) {
+            if (isProcessing) return;
+            
+            currentShape = shape;
+            
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.onclick.toString().includes(shape)) {
+                    btn.classList.add('selected');
+                }
+            });
+            
+            dimensions = { a: 5, b: 5, c: 5, r: 3, h: 10 };
+            
+            generateControls();
+            updatePreview();
+            clearFeedback();
+        }
+        
+        function generateControls() {
+            const shape = shapes[currentShape];
+            const container = document.getElementById('controls');
+            container.innerHTML = '';
+            
+            shape.params.forEach(param => {
+                const group = document.createElement('div');
+                group.className = 'control-group';
+                group.innerHTML = `
+                    <label class="control-label">${shape.labels[param]}</label>
+                    <div class="slider-container">
+                        <input type="range" min="1" max="20" value="${dimensions[param]}" 
+                               oninput="updateDimension('${param}', this.value)" id="slider-${param}">
+                        <div class="value-display" id="val-${param}">${dimensions[param]}</div>
+                    </div>
+                `;
+                container.appendChild(group);
+            });
+        }
+        
+        function updateDimension(param, value) {
+            dimensions[param] = parseInt(value);
+            document.getElementById(`val-${param}`).textContent = value;
+            updatePreview();
+            clearFeedback();
+        }
+        
+        function updatePreview() {
+            const shape = shapes[currentShape];
+            const svg = document.getElementById('shapeSvg');
+            
+            svg.innerHTML = shape.draw(dimensions);
+            
+            document.getElementById('formulaText').textContent = shape.formulaText;
+            const volume = shape.formula(dimensions);
+            document.getElementById('volumeResult').textContent = 
+                `حجم: ${volume.toLocaleString('fa-IR')} سانتی‌متر مکعب`;
+        }
+        
+        function clearFeedback() {
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('show', 'success-bg', 'error-bg');
+            document.getElementById('hintText').textContent = '';
+        }
+        
+        function calculateVolume() {
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            document.getElementById('calcBtn').disabled = true;
+            
+            const shape = shapes[currentShape];
+            const volume = shape.formula(dimensions);
+            
+            if (currentChallenge) {
+                const challenge = currentChallenge;
+                const isCorrect = checkChallengeMatch(challenge);
+                
+                const feedback = document.getElementById('feedback');
+                feedback.classList.add('show');
+                
+                if (isCorrect) {
+                    feedback.className = 'feedback show success-bg';
+                    feedback.innerHTML = `✅ آفرین! چالش "${challenge.title}" با موفقیت انجام شد!`;
+                    
+                    correctCount++;
+                    totalVolume += volume;
+                    levelProgress++;
+                    
+                    if (levelProgress >= levels[currentLevel].challengesPerLevel) {
+                        levelUp();
+                    }
+                    
+                    currentChallenge = null;
+                    document.getElementById('challengeBtn').textContent = '🎯 چالش جدید';
+                    
+                    setTimeout(() => {
+                        startChallenge();
+                    }, 2000);
+                } else {
+                    feedback.className = 'feedback show error-bg';
+                    feedback.innerHTML = `❌ هنوز درست نیست! ${challenge.hint}`;
+                    
+                    wrongCount++;
+                }
+            } else {
+                totalVolume += volume;
+                const feedback = document.getElementById('feedback');
+                feedback.className = 'feedback show success-bg';
+                feedback.innerHTML = `📐 ${shape.volumeText(dimensions)} = ${volume.toLocaleString('fa-IR')} سانتی‌متر مکعب`;
+            }
+            
+            updateStats();
+            
+            setTimeout(() => {
+                isProcessing = false;
+                document.getElementById('calcBtn').disabled = false;
+            }, 1000);
+        }
+        
+        function checkChallengeMatch(challenge) {
+            if (currentShape !== challenge.shape) return false;
+            
+            for (let key in challenge.target) {
+                if (dimensions[key] !== challenge.target[key]) return false;
+            }
+            return true;
+        }
+        
+        function updateStats() {
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+            document.getElementById('totalVolume').textContent = totalVolume.toLocaleString('fa-IR');
+            updateLevelDisplay();
+        }
+        
+        function levelUp() {
+            if (currentLevel < 5) {
+                currentLevel++;
+                levelProgress = 0;
+                
+                setTimeout(() => {
+                    alert(`🎉 تبریک! به سطح ${currentLevel} (${levels[currentLevel].name}) ارتقا یافتی! 🎉\n\nچالش‌های سخت‌تری در انتظار توست!`);
+                }, 500);
+            } else {
+                setTimeout(() => {
+                    alert(`🏆 تبریک! تو استاد معمار شدی! 🏆\n\nآمار تو:\n✅ چالش‌های درست: ${correctCount}\n❌ اشتباهات: ${wrongCount}\n📦 کل حجم ساخته شده: ${totalVolume.toLocaleString('fa-IR')} سانتی‌متر مکعب`);
+                }, 500);
+            }
+        }
+        
+        function generateChallengeKey(shape, params) {
+            const sortedParams = Object.keys(params).sort().map(k => `${k}${params[k]}`).join('');
+            return `${shape}_${sortedParams}`;
+        }
+        
+        function startChallenge() {
+            if (isProcessing) return;
+            
+            const level = levels[currentLevel];
+            const availableShapes = Object.keys(shapes).filter(s => {
+                const shapeParams = shapes[s].params.length;
+                return shapeParams <= level.maxParams;
+            });
+            
+            let attempts = 0;
+            let newChallenge = null;
+            let challengeKey = null;
+            
+            while (attempts < 50) {
+                const shapeKey = availableShapes[Math.floor(Math.random() * availableShapes.length)];
+                const shape = shapes[shapeKey];
+                
+                const target = {};
+                const usedValues = new Set();
+                
+                shape.params.forEach(param => {
+                    let value;
+                    do {
+                        const maxVal = level.maxParams === 1 ? 12 : (level.maxParams === 2 ? 15 : 20);
+                        const minVal = level.maxParams === 1 ? 2 : 3;
+                        value = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+                    } while (usedValues.has(value) && shape.params.length > 1);
+                    
+                    usedValues.add(value);
+                    target[param] = value;
+                });
+                
+                challengeKey = generateChallengeKey(shapeKey, target);
+                
+                if (challengeKey !== lastChallengeKey) {
+                    newChallenge = {
+                        shape: shapeKey,
+                        target: target,
+                        title: generateChallengeTitle(shapeKey, target, level),
+                        hint: generateHint(shapeKey, target, level)
+                    };
+                    break;
+                }
+                
+                attempts++;
+            }
+            
+            if (!newChallenge) {
+                const shapeKey = availableShapes[0];
+                const shape = shapes[shapeKey];
+                const target = {};
+                shape.params.forEach((param, idx) => {
+                    target[param] = 5 + idx + (lastChallengeKey ? 1 : 0);
+                });
+                
+                newChallenge = {
+                    shape: shapeKey,
+                    target: target,
+                    title: generateChallengeTitle(shapeKey, target, level),
+                    hint: generateHint(shapeKey, target, level)
+                };
+                challengeKey = generateChallengeKey(shapeKey, target);
+            }
+            
+            currentChallenge = newChallenge;
+            lastChallengeKey = challengeKey;
+            
+            const otherShapes = availableShapes.filter(s => s !== newChallenge.shape);
+            if (otherShapes.length > 0) {
+                const randomShape = otherShapes[Math.floor(Math.random() * otherShapes.length)];
+                selectShape(randomShape);
+            } else {
+                dimensions = { a: 1, b: 1, c: 1, r: 1, h: 1 };
+                generateControls();
+                updatePreview();
+            }
+            
+            document.getElementById('challengeDesc').innerHTML = newChallenge.title;
+            document.getElementById('challengeModal').classList.add('show');
+            document.getElementById('challengeBtn').textContent = '⏳ در حال چالش...';
+            
+            document.getElementById('hintText').textContent = `💡 راهنمایی: ${newChallenge.hint}`;
+        }
+        
+        function generateChallengeTitle(shapeKey, target, level) {
+            const shape = shapes[shapeKey];
+            const params = shape.params;
+            
+            const templates = {
+                cube: {
+                    easy: [
+                        `یک ${shape.name} با ضلع ${target.a} بساز!`,
+                        `حجمی بساز که هر ضلعش ${target.a} سانتی‌متر باشد!`
+                    ],
+                    medium: [
+                        `یک ${shape.name} بساز که حجمش ${target.a ** 3} سانتی‌متر مکعب شود!`,
+                        `حجمی مکعب شکل بساز با ضلع ${target.a}!`
+                    ],
+                    hard: [
+                        `حجم مکعبی با ضلع ${target.a} سانتی‌متر محاسبه کن!`,
+                        `برای ساختن جعبه‌ای با حجم ${target.a ** 3}، ضلع را چقدر انتخاب می‌کنی؟`
+                    ]
+                },
+                cuboid: {
+                    easy: [
+                        `یک ${shape.name} با طول ${target.a}، عرض ${target.b} و ارتفاع ${target.c} بساز!`,
+                        `جعبه‌ای بساز با ابعاد ${target.a} × ${target.b} × ${target.c}!`
+                    ],
+                    medium: [
+                        `یک جعبه مستطیلی بساز که طول ${target.a}، عرض ${target.b} و ارتفاع ${target.c} داشته باشد!`,
+                        `حجمی بساز با سه بعد متفاوت: ${target.a}، ${target.b} و ${target.c}!`
+                    ],
+                    hard: [
+                        `مخزنی مستطیلی طراحی کن با حجم ${target.a * target.b * target.c} سانتی‌متر مکعب!`,
+                        `ابعاد مخزن را طوری انتخاب کن که حجمش ${target.a * target.b * target.c} شود!`
+                    ]
+                },
+                cylinder: {
+                    easy: [
+                        `یک ${shape.name} با شعاع ${target.r} و ارتفاع ${target.h} بساز!`,
+                        `استوانه‌ای بساز که شعاع قاعده ${target.r} و ارتفاع ${target.h} داشته باشد!`
+                    ],
+                    medium: [
+                        `مخروطی استوانه‌ای بساز با شعاع ${target.r} و ارتفاع ${target.h}!`,
+                        `استوانه‌ای طراحی کن که حجمش حدود ${Math.round(3.14 * target.r * target.r * target.h)} باشد!`
+                    ],
+                    hard: [
+                        `مخزنی استوانه‌ای بساز با حجم تقریبی ${Math.round(3.14 * target.r * target.r * target.h)}!`,
+                        `شعاع و ارتفاع استوانه را طوری انتخاب کن که حجم مورد نظر به دست آید!`
+                    ]
+                },
+                cone: {
+                    easy: [
+                        `یک ${shape.name} با شعاع ${target.r} و ارتفاع ${target.h} بساز!`,
+                        `مخروطی بساز که شعاع قاعده ${target.r} و ارتفاع ${target.h} داشته باشد!`
+                    ],
+                    medium: [
+                        `مخروطی بساز با شعاع ${target.r} و ارتفاع ${target.h}!`,
+                        `حجم مخروطی را محاسبه کن با شعاع ${target.r} و ارتفاع ${target.h}!`
+                    ],
+                    hard: [
+                        `مخروطی طراحی کن که حجمش تقریباً ${Math.round((3.14 * target.r * target.r * target.h)/3)} باشد!`,
+                        `ابعاد مخروط را برای حجم ${Math.round((3.14 * target.r * target.r * target.h)/3)} تعیین کن!`
+                    ]
+                }
+            };
+            
+            const difficulty = level.hintLevel === 'high' ? 'easy' : 
+                              level.hintLevel === 'medium' ? 'medium' : 'hard';
+            
+            const options = templates[shapeKey][difficulty];
+            return options[Math.floor(Math.random() * options.length)];
+        }
+        
+        function generateHint(shapeKey, target, level) {
+            const shape = shapes[shapeKey];
+            
+            if (level.hintLevel === 'none') {
+                return 'بدون راهنمایی! خودت فکر کن! 🤔';
+            }
+            
+            if (level.hintLevel === 'low') {
+                return `فرمول: ${shape.formulaText}`;
+            }
+            
+            if (level.hintLevel === 'medium') {
+                const params = shape.params;
+                const hints = params.map(p => `${shape.labels[p]} = ${target[p]}`).join('، ');
+                return `ابعاد: ${hints}`;
+            }
+            
+            const params = shape.params;
+            const hints = params.map(p => `${shape.labels[p]} روی ${target[p]} تنظیم کن`).join(' و ');
+            return hints;
+        }
+        
+        function closeChallenge() {
+            document.getElementById('challengeModal').classList.remove('show');
+        }
+        
+        // Prevent zoom on double tap for iOS
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function (event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+        
+        init();
+    </script>
+</body>
+</html>
